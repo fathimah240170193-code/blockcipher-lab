@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+    --bg-canvas: #040914;
+    --bg-sidebar: #070e1d;
+    --bg-panel: #0b1529;
+    --bg-elevated: #101e38;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-cyan: rgba(34, 211, 238, 0.35);
+    --accent-cyan: #22d3ee;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: #e2e8f0;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    background-image:
+        radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.11), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 34%),
+        radial-gradient(circle at 70% 85%, rgba(14, 165, 233, 0.06), transparent 40%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.lab-grid-bg {
+    background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+    background-size: 36px 36px;
+}
+
+.lab-card {
+    background: linear-gradient(180deg, rgba(13, 25, 48, 0.92) 0%, rgba(9, 18, 36, 0.96) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px -15px rgba(2, 6, 23, 0.85);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lab-card-hover:hover {
+    border-color: var(--border-cyan);
+    box-shadow: 0 16px 36px -16px rgba(6, 182, 212, 0.22);
+    transform: translateY(-2px);
+}
+
+.lab-input {
+    width: 100%;
+    background-color: rgba(4, 10, 24, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 0.75rem;
+    padding: 0.68rem 0.9rem;
+    color: #f8fafc;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lab-input::placeholder {
+    color: rgba(148, 163, 184, 0.55);
+}
+
+.lab-input:focus {
+    outline: none;
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+}
+
+.btn-cyan {
+    background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    padding: 0.65rem 1.15rem;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+    box-shadow: 0 6px 20px -6px rgba(6, 182, 212, 0.55);
+}
+
+.btn-cyan:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -6px rgba(34, 211, 238, 0.6);
+}
+
+.btn-cyan:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background-color: rgba(15, 29, 56, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+    font-weight: 500;
+    border-radius: 0.75rem;
+    padding: 0.62rem 1rem;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    border-color: rgba(34, 211, 238, 0.45);
+    background-color: rgba(18, 36, 68, 0.95);
+    color: #ffffff;
+}
+
+.btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-danger {
+    background-color: rgba(225, 29, 72, 0.12);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    color: #fda4af;
+    font-weight: 500;
+    border-radius: 0.75rem;
+    padding: 0.62rem 1rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: rgba(225, 29, 72, 0.22);
+    border-color: rgba(251, 113, 133, 0.55);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.66rem 0.9rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #94a3b8;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+}
+
+.sidebar-link:hover {
+    color: #f8fafc;
+    background-color: rgba(34, 211, 238, 0.08);
+    border-color: rgba(34, 211, 238, 0.14);
+}
+
+.sidebar-link.active {
+    color: #ecfeff;
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%);
+    border-color: rgba(34, 211, 238, 0.35);
+    box-shadow: inset 3px 0 0 #22d3ee;
+}
+
+.mono-scroll {
+    font-family: var(--font-mono);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #040914;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.45);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 211, 238, 0.55);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInUp 0.35s ease-out both;
+}
+
+@keyframes spinSlow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 9999px;
+    animation: spinSlow 0.65s linear infinite;
+    display: inline-block;
+}
