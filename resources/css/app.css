@@ -11,89 +11,82 @@
 }
 
 :root {
-    --bg-canvas: #040914;
-    --bg-sidebar: #070e1d;
-    --bg-panel: #0b1529;
-    --bg-elevated: #101e38;
-    --border-subtle: rgba(148, 163, 184, 0.14);
-    --border-cyan: rgba(34, 211, 238, 0.35);
-    --accent-cyan: #22d3ee;
+    --navy-950: #081226;
+    --navy-900: #0c1a36;
+    --navy-800: #13284f;
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --cyan-600: #0891b2;
+    --cyan-500: #06b6d4;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
 }
 
 html {
     scroll-behavior: smooth;
-    background-color: var(--bg-canvas);
-    color: #e2e8f0;
+    background-color: var(--canvas);
+    color: var(--text-main);
 }
 
 body {
     font-family: var(--font-sans);
-    background-color: var(--bg-canvas);
-    background-image:
-        radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.11), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 34%),
-        radial-gradient(circle at 70% 85%, rgba(14, 165, 233, 0.06), transparent 40%);
-    background-attachment: fixed;
+    background-color: var(--canvas);
+    color: var(--text-main);
     min-height: 100vh;
-}
-
-.lab-grid-bg {
-    background-image:
-        linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
-    background-size: 36px 36px;
+    -webkit-font-smoothing: antialiased;
 }
 
 .lab-card {
-    background: linear-gradient(180deg, rgba(13, 25, 48, 0.92) 0%, rgba(9, 18, 36, 0.96) 100%);
-    border: 1px solid var(--border-subtle);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 1rem;
-    box-shadow: 0 10px 30px -15px rgba(2, 6, 23, 0.85);
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .lab-card-hover:hover {
-    border-color: var(--border-cyan);
-    box-shadow: 0 16px 36px -16px rgba(6, 182, 212, 0.22);
+    border-color: #67e8f9;
+    box-shadow: 0 12px 30px -14px rgba(8, 145, 178, 0.18);
     transform: translateY(-2px);
 }
 
 .lab-input {
     width: 100%;
-    background-color: rgba(4, 10, 24, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
     border-radius: 0.75rem;
-    padding: 0.68rem 0.9rem;
-    color: #f8fafc;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    padding: 0.75rem 1rem;
+    color: #0f172a;
+    font-size: 0.9375rem;
+    line-height: 1.55;
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .lab-input::placeholder {
-    color: rgba(148, 163, 184, 0.55);
+    color: #94a3b8;
 }
 
 .lab-input:focus {
     outline: none;
-    border-color: #22d3ee;
-    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    border-color: #0891b2;
+    box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.12);
 }
 
 .btn-cyan {
-    background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+    background: linear-gradient(135deg, #0891b2 0%, #0369a1 100%);
     color: #ffffff;
     font-weight: 600;
     border-radius: 0.75rem;
-    padding: 0.65rem 1.15rem;
+    padding: 0.72rem 1.35rem;
     transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
-    box-shadow: 0 6px 20px -6px rgba(6, 182, 212, 0.55);
+    box-shadow: 0 6px 18px -6px rgba(8, 145, 178, 0.5);
 }
 
 .btn-cyan:hover:not(:disabled) {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px -6px rgba(34, 211, 238, 0.6);
+    box-shadow: 0 10px 22px -6px rgba(8, 145, 178, 0.55);
 }
 
 .btn-cyan:disabled {
@@ -101,20 +94,34 @@ body {
     cursor: not-allowed;
 }
 
+.btn-navy {
+    background-color: #0c1a36;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    padding: 0.72rem 1.35rem;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.btn-navy:hover:not(:disabled) {
+    background-color: #13284f;
+    transform: translateY(-1px);
+}
+
 .btn-secondary {
-    background-color: rgba(15, 29, 56, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    color: #e2e8f0;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
     font-weight: 500;
     border-radius: 0.75rem;
-    padding: 0.62rem 1rem;
+    padding: 0.65rem 1.05rem;
     transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-    border-color: rgba(34, 211, 238, 0.45);
-    background-color: rgba(18, 36, 68, 0.95);
-    color: #ffffff;
+    border-color: #0891b2;
+    background-color: #f0f9ff;
+    color: #0e7490;
 }
 
 .btn-secondary:disabled {
@@ -123,44 +130,91 @@ body {
 }
 
 .btn-danger {
-    background-color: rgba(225, 29, 72, 0.12);
-    border: 1px solid rgba(251, 113, 133, 0.35);
-    color: #fda4af;
+    background-color: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
     font-weight: 500;
     border-radius: 0.75rem;
-    padding: 0.62rem 1rem;
+    padding: 0.65rem 1.05rem;
     transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .btn-danger:hover:not(:disabled) {
-    background-color: rgba(225, 29, 72, 0.22);
-    border-color: rgba(251, 113, 133, 0.55);
+    background-color: #ffe4e6;
+    border-color: #fda4af;
 }
 
 .sidebar-link {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.66rem 0.9rem;
+    padding: 0.7rem 0.95rem;
     border-radius: 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #94a3b8;
-    border: 1px solid transparent;
+    color: #cbd5e1;
     transition: all 0.18s ease;
 }
 
 .sidebar-link:hover {
-    color: #f8fafc;
-    background-color: rgba(34, 211, 238, 0.08);
-    border-color: rgba(34, 211, 238, 0.14);
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 .sidebar-link.active {
-    color: #ecfeff;
-    background: linear-gradient(90deg, rgba(6, 182, 212, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%);
-    border-color: rgba(34, 211, 238, 0.35);
+    color: #ffffff;
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.22) 0%, rgba(6, 182, 212, 0.06) 100%);
     box-shadow: inset 3px 0 0 #22d3ee;
+    font-weight: 600;
+}
+
+.mode-tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.68rem 1rem;
+    border-radius: 0.65rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.18s ease;
+    cursor: pointer;
+}
+
+.mode-tab:hover {
+    color: #0f172a;
+}
+
+.mode-tab.active {
+    background-color: #ffffff;
+    color: #0c1a36;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.info-tab {
+    padding: 0.65rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 2px solid transparent;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.info-tab:hover {
+    color: #0c1a36;
+}
+
+.info-tab.active {
+    color: #0891b2;
+    border-bottom-color: #0891b2;
+}
+
+.lab-hidden {
+    display: none !important;
 }
 
 .mono-scroll {
@@ -169,26 +223,32 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* Custom subtle scrollbars */
+details > summary {
+    list-style: none;
+}
+details > summary::-webkit-details-marker {
+    display: none;
+}
+
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: #040914;
+    background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.45);
+    background: #cbd5e1;
     border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(34, 211, 238, 0.55);
+    background: #94a3b8;
 }
 
 @keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
     }
     to {
         opacity: 1;
@@ -197,7 +257,7 @@ body {
 }
 
 .animate-fade-in {
-    animation: fadeInUp 0.35s ease-out both;
+    animation: fadeInUp 0.3s ease-out both;
 }
 
 @keyframes spinSlow {
@@ -209,7 +269,7 @@ body {
 .spinner {
     width: 1rem;
     height: 1rem;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.35);
     border-top-color: #ffffff;
     border-radius: 9999px;
     animation: spinSlow 0.65s linear infinite;

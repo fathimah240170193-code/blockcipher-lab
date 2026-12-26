@@ -15,7 +15,7 @@ class BlockCipherLabTest extends TestCase
             '/triple-des' => 'Triple DES',
             '/compare' => 'Compare Algorithms',
             '/learn' => 'Learn Block Cipher',
-            '/about-research' => 'Integrasi Tiga Penelitian Ilmiah',
+            '/about-research' => 'Tiga Jurnal Sumber',
         ];
 
         foreach ($routes as $uri => $expectedText) {

@@ -42,26 +42,25 @@ export function showToast(message, type = 'success') {
     if (!stack) return;
 
     const palette = {
-        success: 'border-emerald-400/40 bg-emerald-950/95 text-emerald-100',
-        error: 'border-rose-400/40 bg-rose-950/95 text-rose-100',
-        info: 'border-cyan-400/40 bg-slate-900/95 text-cyan-100',
-        warning: 'border-amber-400/40 bg-amber-950/95 text-amber-100',
+        success: 'border-emerald-200 bg-white text-emerald-900',
+        error: 'border-rose-200 bg-white text-rose-900',
+        info: 'border-cyan-200 bg-white text-slate-800',
+        warning: 'border-amber-200 bg-white text-amber-900',
+    };
+
+    const dotColor = {
+        success: 'bg-emerald-500',
+        error: 'bg-rose-500',
+        info: 'bg-cyan-500',
+        warning: 'bg-amber-500',
     };
 
     const el = document.createElement('div');
-    el.className = `pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+    el.className = `pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
     el.setAttribute('role', 'status');
 
     const dot = document.createElement('span');
-    dot.className =
-        'mt-1.5 h-2 w-2 shrink-0 rounded-full ' +
-        (type === 'success'
-            ? 'bg-emerald-400'
-            : type === 'error'
-              ? 'bg-rose-400'
-              : type === 'warning'
-                ? 'bg-amber-400'
-                : 'bg-cyan-400');
+    dot.className = `mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotColor[type] || dotColor.info}`;
 
     const text = document.createElement('span');
     text.textContent = message;
@@ -76,18 +75,18 @@ export function showToast(message, type = 'success') {
     setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => el.remove(), 300);
-    }, 3600);
+    }, 3400);
 }
 
 export async function copyText(text, label = 'Teks') {
-    if (!text) {
-        showToast(`Tidak ada ${label.toLowerCase()} untuk disalin.`, 'warning');
+    if (!text || text === '—') {
+        showToast(`Belum ada ${label.toLowerCase()} untuk disalin.`, 'warning');
         return false;
     }
 
     try {
         await navigator.clipboard.writeText(text);
-        showToast(`${label} berhasil disalin ke clipboard.`, 'success');
+        showToast(`${label} berhasil disalin.`, 'success');
         return true;
     } catch {
         const helper = document.createElement('textarea');
@@ -153,10 +152,10 @@ function setButtonLoading(button, isLoading, loadingText = 'Memproses...') {
 function setStatusBanner(el, type, title, detail = '') {
     if (!el) return;
     const styles = {
-        success: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200',
-        error: 'border-rose-500/35 bg-rose-500/10 text-rose-200',
-        info: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100',
-        warning: 'border-amber-500/35 bg-amber-500/10 text-amber-100',
+        success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+        error: 'border-rose-200 bg-rose-50 text-rose-900',
+        info: 'border-cyan-200 bg-cyan-50 text-cyan-900',
+        warning: 'border-amber-200 bg-amber-50 text-amber-900',
     };
     el.className = `rounded-xl border px-4 py-3 text-sm ${styles[type] || styles.info}`;
     el.innerHTML = '';
@@ -168,7 +167,7 @@ function setStatusBanner(el, type, title, detail = '') {
 
     if (detail) {
         const sub = document.createElement('p');
-        sub.className = 'mt-0.5 text-xs opacity-90';
+        sub.className = 'mt-0.5 text-xs opacity-85';
         sub.textContent = detail;
         el.appendChild(sub);
     }
@@ -182,7 +181,6 @@ function escapeHtml(value) {
     return div.innerHTML;
 }
 
-// Sidebar & global modal setup
 document.addEventListener('DOMContentLoaded', () => {
     const sidebar = document.getElementById('lab-sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -221,16 +219,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Initialize interactive modules if present on page
+    // Educational info tabs
+    document.querySelectorAll('[data-info-tabs]').forEach((group) => {
+        const tabs = group.querySelectorAll('[data-info-tab]');
+        const panels = group.querySelectorAll('[data-info-panel]');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-info-tab');
+                tabs.forEach((t) => t.classList.toggle('active', t === tab));
+                panels.forEach((p) => {
+                    p.classList.toggle('hidden', p.getAttribute('data-info-panel') !== target);
+                });
+            });
+        });
+    });
+
     const cipherRoot = document.getElementById('cipher-lab-root');
-    if (cipherRoot) {
-        initCipherLab(cipherRoot);
-    }
+    if (cipherRoot) initCipherLab(cipherRoot);
 
     const compareRoot = document.getElementById('compare-lab-root');
-    if (compareRoot) {
-        initComparisonLab(compareRoot);
-    }
+    if (compareRoot) initComparisonLab(compareRoot);
 });
 
 function initCipherLab(root) {
@@ -239,6 +248,17 @@ function initCipherLab(root) {
     const decryptUrl = root.dataset.decryptUrl;
     const generateUrl = root.dataset.generateUrl;
 
+    // Mode tabs (Encrypt vs Decrypt)
+    const tabEncrypt = document.getElementById('mode-tab-encrypt');
+    const tabDecrypt = document.getElementById('mode-tab-decrypt');
+    const panelEncrypt = document.getElementById('panel-mode-encrypt');
+    const panelDecrypt = document.getElementById('panel-mode-decrypt');
+    const outEmpty = document.getElementById('out-empty');
+    const outEncryptCard = document.getElementById('out-encrypt-card');
+    const outDecryptCard = document.getElementById('out-decrypt-card');
+    const btnJumpDecrypt = document.getElementById('btn-jump-decrypt');
+
+    // Inputs
     const plaintextInput = document.getElementById('lab-plaintext');
     const keyInput = document.getElementById('lab-key');
     const keyFormatSelect = document.getElementById('lab-key-format');
@@ -251,6 +271,7 @@ function initCipherLab(root) {
     const keyCounter = document.getElementById('key-byte-count');
     const statusBox = document.getElementById('lab-status');
 
+    // Buttons
     const btnGenerate = document.getElementById('btn-generate-key');
     const btnEncrypt = document.getElementById('btn-encrypt');
     const btnDecrypt = document.getElementById('btn-decrypt');
@@ -260,14 +281,18 @@ function initCipherLab(root) {
     const btnCopyDecrypted = document.getElementById('btn-copy-decrypted');
     const btnCopyHmac = document.getElementById('btn-copy-hmac');
 
-    const outPlaintext = document.getElementById('out-plaintext');
+    // Outputs
     const outCiphertext = document.getElementById('out-ciphertext');
     const outIvHex = document.getElementById('out-iv-hex');
     const outHmac = document.getElementById('out-hmac');
-    const outDecrypted = document.getElementById('out-decrypted');
-    const outMatch = document.getElementById('out-match');
     const outDuration = document.getElementById('out-duration');
     const outDetails = document.getElementById('out-details');
+    const outDecrypted = document.getElementById('out-decrypted');
+    const outMatch = document.getElementById('out-match');
+    const outDecryptDuration = document.getElementById('out-decrypt-duration');
+    const outDecryptIv = document.getElementById('out-decrypt-iv');
+
+    // Optional 3DES EDE fingerprints
     const outEdeK1 = document.getElementById('ede-k1-fp');
     const outEdeK2 = document.getElementById('ede-k2-fp');
     const outEdeK3 = document.getElementById('ede-k3-fp');
@@ -275,6 +300,47 @@ function initCipherLab(root) {
     const outEdeK3Note = document.getElementById('ede-k3-note');
 
     let lastOriginalPlaintext = null;
+    let currentMode = 'encrypt';
+
+    const switchMode = (mode) => {
+        currentMode = mode;
+        const isEnc = mode === 'encrypt';
+        tabEncrypt?.classList.toggle('active', isEnc);
+        tabDecrypt?.classList.toggle('active', !isEnc);
+        panelEncrypt?.classList.toggle('hidden', !isEnc);
+        panelDecrypt?.classList.toggle('hidden', isEnc);
+
+        // Keep only the active mode's primary action button visible
+        if (btnEncrypt) btnEncrypt.classList.toggle('lab-hidden', !isEnc);
+        if (btnDecrypt) btnDecrypt.classList.toggle('lab-hidden', isEnc);
+
+        // Clear transient banner on switch unless jumping with result
+        if (isEnc && outEncryptCard && !outEncryptCard.classList.contains('hidden')) {
+            outEmpty?.classList.add('lab-hidden');
+            outDecryptCard?.classList.add('hidden');
+        } else if (!isEnc && outDecryptCard && !outDecryptCard.classList.contains('hidden')) {
+            outEmpty?.classList.add('lab-hidden');
+            outEncryptCard?.classList.add('hidden');
+        } else if (!isEnc) {
+            outEncryptCard?.classList.add('hidden');
+            outDecryptCard?.classList.add('hidden');
+            outEmpty?.classList.remove('lab-hidden');
+        } else {
+            outDecryptCard?.classList.add('hidden');
+            outEncryptCard?.classList.add('hidden');
+            outEmpty?.classList.remove('lab-hidden');
+        }
+    };
+
+    tabEncrypt?.addEventListener('click', () => switchMode('encrypt'));
+    tabDecrypt?.addEventListener('click', () => switchMode('decrypt'));
+
+    btnJumpDecrypt?.addEventListener('click', () => {
+        switchMode('decrypt');
+        statusBox?.classList.add('hidden');
+        ciphertextInput?.focus();
+        showToast('Ciphertext & kunci sudah siap. Klik Dekripsi Sekarang.', 'info');
+    });
 
     const getExpectedKeyBytes = () => {
         if (algo === 'aes-128') return 16;
@@ -293,28 +359,28 @@ function initCipherLab(root) {
             const clean = val.replace(/\s+/g, '');
             const expectedHex = expected * 2;
             const valid = /^[0-9a-fA-F]+$/.test(clean) && clean.length === expectedHex;
-            keyCounter.textContent = `${clean.length}/${expectedHex} hex (${expected} byte)`;
-            keyCounter.className = `text-xs font-mono ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
+            keyCounter.textContent = `${clean.length}/${expectedHex} hex`;
+            keyCounter.className = `text-xs font-mono font-medium ${valid ? 'text-emerald-600' : 'text-slate-400'}`;
         } else {
             const bytes = utf8ByteLength(val);
             const valid = bytes === expected;
             keyCounter.textContent = `${bytes}/${expected} byte`;
-            keyCounter.className = `text-xs font-mono ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
+            keyCounter.className = `text-xs font-mono font-medium ${valid ? 'text-emerald-600' : 'text-slate-400'}`;
         }
 
         if (outEdeLabel && variantSelect) {
             const is2Key = variantSelect.value === '2-key';
-            outEdeLabel.textContent = is2Key ? '2-Key 3DES (K3 = K1, 112-bit)' : '3-Key 3DES (K1 ≠ K2 ≠ K3, 168-bit teoritis)';
+            outEdeLabel.textContent = is2Key ? '2-Key (K3 = K1, 112-bit)' : '3-Key (168-bit teoritis)';
             if (outEdeK3Note) {
-                outEdeK3Note.textContent = is2Key ? 'K3 = K1 (otomatis)' : 'K3 independen (8 byte terakhir)';
+                outEdeK3Note.textContent = is2Key ? 'K3 = K1 (otomatis)' : 'K3 independen';
             }
         }
     };
 
     const updatePlaintextCount = () => {
         if (!plaintextCounter || !plaintextInput) return;
-        const val = plaintextInput.value || '';
-        plaintextCounter.textContent = `${val.length} karakter • ${utf8ByteLength(val)} byte`;
+        const bytes = utf8ByteLength(plaintextInput.value || '');
+        plaintextCounter.textContent = `${bytes} byte`;
     };
 
     plaintextInput?.addEventListener('input', updatePlaintextCount);
@@ -323,7 +389,7 @@ function initCipherLab(root) {
     variantSelect?.addEventListener('change', () => {
         updateKeyHint();
         showToast(
-            `Varian diubah ke ${variantSelect.value === '2-key' ? '2-Key (16 byte / 112-bit)' : '3-Key (24 byte / 168-bit)'}. Klik Generate Key jika panjang kunci berbeda.`,
+            `Varian diubah ke ${variantSelect.value === '2-key' ? '2-Key (16 byte)' : '3-Key (24 byte)'}.`,
             'info',
         );
     });
@@ -332,11 +398,11 @@ function initCipherLab(root) {
         if (!keyInput) return;
         const hidden = keyInput.type === 'password';
         keyInput.type = hidden ? 'text' : 'password';
-        btnToggleKey.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
+        btnToggleKey.textContent = hidden ? 'Sembunyi' : 'Lihat';
     });
 
     btnGenerate?.addEventListener('click', async () => {
-        setButtonLoading(btnGenerate, true, 'Generating...');
+        setButtonLoading(btnGenerate, true, 'Membuat...');
         try {
             const payload = { format: keyFormatSelect?.value || 'text' };
             if (variantSelect) payload.variant = variantSelect.value;
@@ -345,10 +411,10 @@ function initCipherLab(root) {
             if (keyInput) {
                 keyInput.value = res.data.key;
                 keyInput.type = 'text';
-                if (btnToggleKey) btnToggleKey.textContent = 'Sembunyikan';
+                if (btnToggleKey) btnToggleKey.textContent = 'Sembunyi';
             }
             updateKeyHint();
-            showToast('Secret key acak (CSPRNG) berhasil dibuat.', 'success');
+            showToast('Kunci acak berhasil dibuat.', 'success');
         } catch (err) {
             showToast(err.message, 'error');
         } finally {
@@ -375,19 +441,12 @@ function initCipherLab(root) {
             if (ciphertextInput) ciphertextInput.value = d.ciphertext_base64;
             if (hmacInput) hmacInput.value = d.hmac_sha256 || '';
 
-            if (outPlaintext) outPlaintext.textContent = plaintext;
             if (outCiphertext) outCiphertext.textContent = d.ciphertext_base64;
             if (outIvHex) outIvHex.textContent = d.iv_hex;
-            if (outHmac) outHmac.textContent = d.hmac_sha256 || 'Nonaktif (CBC saja — tanpa autentikasi integritas)';
-            if (outDuration) outDuration.textContent = `${d.duration_ms.toFixed(4)} ms (${d.duration_us.toFixed(2)} µs)`;
+            if (outHmac) outHmac.textContent = d.hmac_sha256 || 'Nonaktif';
+            if (outDuration) outDuration.textContent = `${d.duration_ms.toFixed(4)} ms`;
             if (outDetails) {
-                outDetails.textContent = `${d.library} • Blok ${d.block_size_bits}-bit • Padding PKCS7 (+${d.padding_bytes}B) • Total ${d.payload_bytes}B`;
-            }
-            if (outMatch) {
-                outMatch.innerHTML = '<span class="text-cyan-300">Menunggu proses dekripsi...</span>';
-            }
-            if (outDecrypted) {
-                outDecrypted.textContent = 'Klik tombol Decrypt untuk memverifikasi hasil dekripsi.';
+                outDetails.textContent = `${d.library} • Blok ${d.block_size_bits}-bit • PKCS7 (+${d.padding_bytes}B)`;
             }
 
             if (d.subkey_fingerprints) {
@@ -396,13 +455,12 @@ function initCipherLab(root) {
                 if (outEdeK3) outEdeK3.textContent = `ID: ${d.subkey_fingerprints.k3}`;
             }
 
-            setStatusBanner(
-                statusBox,
-                'success',
-                res.message,
-                `IV acak baru dibangkitkan (${d.iv_hex.slice(0, 16)}...) • Fingerprint kunci: ${d.key_fingerprint}`,
-            );
-            showToast('Enkripsi berhasil! IV acak unik disertakan dalam Base64.', 'success');
+            outEmpty?.classList.add('lab-hidden');
+            outDecryptCard?.classList.add('hidden');
+            outEncryptCard?.classList.remove('hidden');
+
+            setStatusBanner(statusBox, 'success', 'Enkripsi berhasil', 'IV acak baru sudah digabungkan ke hasil Base64.');
+            showToast('Enkripsi berhasil!', 'success');
         } catch (err) {
             setStatusBanner(statusBox, 'error', 'Enkripsi gagal', err.message);
             showToast(err.message, 'error');
@@ -414,7 +472,7 @@ function initCipherLab(root) {
     btnDecrypt?.addEventListener('click', async () => {
         setButtonLoading(btnDecrypt, true, 'Mendekripsi...');
         try {
-            const ciphertext = ciphertextInput?.value?.trim() || outCiphertext?.textContent?.trim() || '';
+            const ciphertext = ciphertextInput?.value?.trim() || '';
             const payload = {
                 ciphertext,
                 key: keyInput?.value ?? '',
@@ -427,35 +485,31 @@ function initCipherLab(root) {
             const d = res.data;
 
             if (outDecrypted) outDecrypted.textContent = d.plaintext;
-            if (outIvHex) outIvHex.textContent = d.iv_hex;
-            if (outDuration) outDuration.textContent = `${d.duration_ms.toFixed(4)} ms (${d.duration_us.toFixed(2)} µs)`;
+            if (outDecryptIv) outDecryptIv.textContent = d.iv_hex;
+            if (outDecryptDuration) outDecryptDuration.textContent = `${d.duration_ms.toFixed(4)} ms`;
 
             const compareTarget = lastOriginalPlaintext ?? (plaintextInput?.value || null);
-            let matchNote = '';
             if (outMatch) {
                 if (compareTarget !== null && compareTarget !== '') {
                     const isIdentical = d.plaintext === compareTarget;
                     outMatch.innerHTML = isIdentical
-                        ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Identik dengan Plaintext Awal</span>'
-                        : '<span class="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">Berbeda dari Plaintext Awal</span>';
-                    matchNote = isIdentical ? 'Kecocokan plaintext: IDENTIK.' : 'Kecocokan plaintext: TIDAK COCOK.';
+                        ? '<span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Cocok dengan pesan awal</span>'
+                        : '<span class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">Berbeda dari pesan awal</span>';
                 } else {
-                    outMatch.innerHTML = '<span class="text-slate-300 text-xs">Dekripsi selesai (tidak ada plaintext pembanding).</span>';
+                    outMatch.innerHTML = '<span class="text-xs text-slate-500">Selesai</span>';
                 }
             }
 
-            const hmacStatus =
-                d.hmac_verified === true
-                    ? 'Integritas HMAC-SHA256: VALID.'
-                    : 'Mode tanpa HMAC (hanya kerahasiaan CBC).';
+            outEmpty?.classList.add('lab-hidden');
+            outEncryptCard?.classList.add('hidden');
+            outDecryptCard?.classList.remove('hidden');
 
-            setStatusBanner(statusBox, 'success', res.message, `${hmacStatus} ${matchNote}`.trim());
-            showToast('Dekripsi berhasil diproses.', 'success');
+            const hmacDetail =
+                d.hmac_verified === true ? 'Integritas HMAC-SHA256 valid.' : 'Tanpa verifikasi HMAC.';
+            setStatusBanner(statusBox, 'success', 'Dekripsi berhasil', hmacDetail);
+            showToast('Dekripsi berhasil!', 'success');
         } catch (err) {
             setStatusBanner(statusBox, 'error', 'Dekripsi gagal', err.message);
-            if (outMatch) {
-                outMatch.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">Gagal Dekripsi</span>';
-            }
             showToast(err.message, 'error');
         } finally {
             setButtonLoading(btnDecrypt, false);
@@ -463,56 +517,56 @@ function initCipherLab(root) {
     });
 
     btnCopyCipher?.addEventListener('click', () => {
-        const value = ciphertextInput?.value || outCiphertext?.textContent || '';
-        copyText(value.trim(), 'Ciphertext Base64');
+        copyText((outCiphertext?.textContent || ciphertextInput?.value || '').trim(), 'Ciphertext');
     });
 
     btnCopyDecrypted?.addEventListener('click', () => {
-        copyText(outDecrypted?.textContent?.trim() || '', 'Hasil dekripsi');
+        copyText((outDecrypted?.textContent || '').trim(), 'Hasil dekripsi');
     });
 
     btnCopyHmac?.addEventListener('click', () => {
-        const value = hmacInput?.value || outHmac?.textContent || '';
-        copyText(value.trim(), 'HMAC-SHA256');
+        copyText((outHmac?.textContent || hmacInput?.value || '').trim(), 'Tag HMAC');
     });
 
     btnClear?.addEventListener('click', () => {
         confirmAction({
-            title: 'Hapus seluruh input & hasil?',
-            message: 'Plaintext, secret key, ciphertext, IV, dan hasil simulasi pada halaman ini akan dikosongkan.',
-            confirmLabel: 'Ya, Bersihkan',
+            title: 'Bersihkan simulasi?',
+            message: 'Semua input dan hasil pada halaman ini akan dikosongkan.',
+            confirmLabel: 'Bersihkan',
             onConfirm: () => {
                 if (plaintextInput) plaintextInput.value = '';
                 if (keyInput) keyInput.value = '';
                 if (ciphertextInput) ciphertextInput.value = '';
                 if (hmacInput) hmacInput.value = '';
-                if (outPlaintext) outPlaintext.textContent = '—';
                 if (outCiphertext) outCiphertext.textContent = '—';
                 if (outIvHex) outIvHex.textContent = '—';
                 if (outHmac) outHmac.textContent = '—';
                 if (outDecrypted) outDecrypted.textContent = '—';
-                if (outMatch) outMatch.textContent = '—';
                 if (outDuration) outDuration.textContent = '—';
                 if (outDetails) outDetails.textContent = '—';
+                if (outMatch) outMatch.textContent = '';
                 if (outEdeK1) outEdeK1.textContent = '8 byte';
                 if (outEdeK2) outEdeK2.textContent = '8 byte';
                 if (outEdeK3) outEdeK3.textContent = '8 byte';
                 lastOriginalPlaintext = null;
                 statusBox?.classList.add('hidden');
+                outEncryptCard?.classList.add('hidden');
+                outDecryptCard?.classList.add('hidden');
+                outEmpty?.classList.remove('lab-hidden');
                 updatePlaintextCount();
                 updateKeyHint();
-                showToast('Input dan hasil simulasi telah dibersihkan.', 'info');
+                switchMode('encrypt');
+                showToast('Simulasi dibersihkan.', 'info');
             },
         });
     });
 
-    // Preset sample text buttons (helpful for demos & journal reproduction)
     root.querySelectorAll('[data-sample-text]').forEach((btn) => {
         btn.addEventListener('click', () => {
             if (!plaintextInput) return;
             plaintextInput.value = btn.getAttribute('data-sample-text') || '';
             updatePlaintextCount();
-            showToast('Contoh teks dimuat ke input plaintext.', 'info');
+            if (currentMode !== 'encrypt') switchMode('encrypt');
         });
     });
 
@@ -540,8 +594,7 @@ function initComparisonLab(root) {
 
     const updateCount = () => {
         if (!byteCounter || !plaintextInput) return;
-        const val = plaintextInput.value || '';
-        byteCounter.textContent = `${val.length} karakter • ${utf8ByteLength(val)} byte`;
+        byteCounter.textContent = `${utf8ByteLength(plaintextInput.value || '')} byte`;
     };
     plaintextInput?.addEventListener('input', updateCount);
     updateCount();
@@ -556,22 +609,22 @@ function initComparisonLab(root) {
 
     btnClear?.addEventListener('click', () => {
         confirmAction({
-            title: 'Bersihkan pengujian perbandingan?',
-            message: 'Input plaintext dan hasil pengukuran aktual saat ini akan dihapus.',
-            confirmLabel: 'Ya, Bersihkan',
+            title: 'Bersihkan hasil?',
+            message: 'Input teks dan hasil perbandingan akan dikosongkan.',
+            confirmLabel: 'Bersihkan',
             onConfirm: () => {
                 if (plaintextInput) plaintextInput.value = '';
                 resultsWrap?.classList.add('hidden');
                 statusBox?.classList.add('hidden');
                 updateCount();
-                showToast('Data pengujian telah dibersihkan.', 'info');
+                showToast('Data dibersihkan.', 'info');
             },
         });
     });
 
     form?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        setButtonLoading(btnRun, true, 'Menguji 4 Konfigurasi...');
+        setButtonLoading(btnRun, true, 'Menguji...');
 
         try {
             const res = await apiPost(compareUrl, {
@@ -583,10 +636,10 @@ function initComparisonLab(root) {
             resultsWrap?.classList.remove('hidden');
 
             if (fastestBadge) {
-                fastestBadge.textContent = `Tercepat pada pengujian ini: ${d.fastest_algorithm}`;
+                fastestBadge.textContent = `Tercepat: ${d.fastest_algorithm}`;
             }
             if (sizeInfo) {
-                sizeInfo.textContent = `Input: ${d.plaintext_bytes} byte (${d.plaintext_chars} karakter) • ${d.iterations} iterasi/algoritma`;
+                sizeInfo.textContent = `${d.plaintext_bytes} byte • ${d.iterations} iterasi`;
             }
 
             if (tbody) {
@@ -594,40 +647,35 @@ function initComparisonLab(root) {
                     .map((row) => {
                         const secClass =
                             row.security_level === 'high'
-                                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                                 : row.security_level === 'medium'
-                                  ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
-                                  : 'border-rose-400/35 bg-rose-500/15 text-rose-300';
+                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                  : 'border-rose-200 bg-rose-50 text-rose-700';
 
                         return `
-                        <tr class="border-b border-slate-800/80 hover:bg-cyan-500/5 transition-colors">
-                            <td class="px-4 py-3.5 align-top">
-                                <div class="font-semibold text-white">${escapeHtml(row.name)}</div>
-                                <div class="text-xs text-slate-400">${escapeHtml(row.variant_label)} • ${escapeHtml(row.engine)}</div>
+                        <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                            <td class="px-5 py-4 align-top">
+                                <div class="font-semibold text-slate-900">${escapeHtml(row.name)}</div>
+                                <div class="text-xs text-slate-500">${escapeHtml(row.engine)} • Blok ${row.block_size_bits}-bit</div>
                             </td>
-                            <td class="px-4 py-3.5 align-top text-xs text-slate-300 whitespace-nowrap">
-                                <div>Blok: <span class="font-mono text-white">${row.block_size_bits}-bit</span></div>
-                                <div>Putaran: <span class="font-mono text-white">${row.rounds}</span></div>
-                            </td>
-                            <td class="px-4 py-3.5 align-top">
-                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${secClass}">
+                            <td class="px-5 py-4 align-top">
+                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${secClass}">
                                     ${escapeHtml(row.security_status)}
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5 align-top font-mono text-xs text-cyan-200 max-w-[260px]">
+                            <td class="px-5 py-4 align-top font-mono text-xs text-slate-700 max-w-[260px]">
                                 <div class="line-clamp-2 break-all">${escapeHtml(row.ciphertext_base64)}</div>
-                                <div class="mt-1 text-[11px] text-slate-400">${row.payload_bytes} B raw (+${row.overhead_bytes} B IV/pad) • ${row.base64_chars} Base64</div>
+                                <div class="mt-1 text-[11px] text-slate-400">${row.payload_bytes} B</div>
                             </td>
-                            <td class="px-4 py-3.5 align-top font-mono text-xs whitespace-nowrap">
-                                <div class="text-emerald-300">Enc: ${row.avg_encrypt_us.toFixed(2)} µs</div>
-                                <div class="text-sky-300">Dec: ${row.avg_decrypt_us.toFixed(2)} µs</div>
-                                <div class="text-slate-400">Tot: ${row.avg_total_ms.toFixed(4)} ms</div>
+                            <td class="px-5 py-4 align-top font-mono text-xs whitespace-nowrap">
+                                <div class="text-cyan-700 font-semibold">Enc ${row.avg_encrypt_us.toFixed(2)} µs</div>
+                                <div class="text-slate-500">Dec ${row.avg_decrypt_us.toFixed(2)} µs</div>
                             </td>
-                            <td class="px-4 py-3.5 align-top text-center">
+                            <td class="px-5 py-4 align-top text-center">
                                 ${
                                     row.decrypted_match
-                                        ? '<span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">Identik</span>'
-                                        : '<span class="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300">Gagal</span>'
+                                        ? '<span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Cocok</span>'
+                                        : '<span class="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">Gagal</span>'
                                 }
                             </td>
                         </tr>`;
@@ -636,17 +684,12 @@ function initComparisonLab(root) {
             }
 
             if (envBox && d.environment) {
-                envBox.textContent = `Lingkungan Uji Aktual — PHP ${d.environment.php_version} | ${d.environment.openssl_version} | OS: ${d.environment.os} | Timer: ${d.environment.timer}. Catatan: ${d.environment.note}`;
+                envBox.textContent = `PHP ${d.environment.php_version} • ${d.environment.openssl_version} • ${d.environment.timer}. ${d.environment.note}`;
             }
 
             renderComparisonCharts(d.results);
-            setStatusBanner(
-                statusBox,
-                'success',
-                'Pengukuran aktual selesai!',
-                `Seluruh algoritma berhasil dienkripsi dan didekripsi pada kondisi input & perangkat yang sama (${d.iterations} iterasi).`,
-            );
-            showToast('Perbandingan aktual berhasil dijalankan.', 'success');
+            setStatusBanner(statusBox, 'success', 'Pengujian selesai', 'Semua angka diukur langsung dari perangkat saat ini.');
+            resultsWrap?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
             setStatusBanner(statusBox, 'error', 'Pengujian gagal', err.message);
             showToast(err.message, 'error');
@@ -670,18 +713,16 @@ function initComparisonLab(root) {
                     labels,
                     datasets: [
                         {
-                            label: 'Rata-rata Enkripsi (µs)',
+                            label: 'Enkripsi (µs)',
                             data: encData,
-                            backgroundColor: 'rgba(34, 211, 238, 0.8)',
-                            borderColor: '#22d3ee',
-                            borderWidth: 1,
+                            backgroundColor: '#0891b2',
                             borderRadius: 6,
                         },
                         {
-                            label: 'Rata-rata Dekripsi (µs)',
+                            label: 'Dekripsi (µs)',
                             data: decData,
-                            backgroundColor: 'rgba(56, 189, 248, 0.45)',
-                            borderColor: '#38bdf8',
+                            backgroundColor: '#bae6fd',
+                            borderColor: '#0284c7',
                             borderWidth: 1,
                             borderRadius: 6,
                         },
@@ -691,9 +732,7 @@ function initComparisonLab(root) {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: {
-                            labels: { color: '#cbd5e1', font: { size: 12 } },
-                        },
+                        legend: { labels: { color: '#334155', font: { size: 12 } } },
                         tooltip: {
                             callbacks: {
                                 label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} µs`,
@@ -701,15 +740,12 @@ function initComparisonLab(root) {
                         },
                     },
                     scales: {
-                        x: {
-                            ticks: { color: '#cbd5e1' },
-                            grid: { color: 'rgba(148,163,184,0.08)' },
-                        },
+                        x: { ticks: { color: '#334155' }, grid: { display: false } },
                         y: {
                             beginAtZero: true,
-                            ticks: { color: '#94a3b8' },
-                            grid: { color: 'rgba(148,163,184,0.1)' },
-                            title: { display: true, text: 'Mikrodetik (µs) — lebih kecil lebih cepat', color: '#94a3b8' },
+                            ticks: { color: '#64748b' },
+                            grid: { color: '#e2e8f0' },
+                            title: { display: true, text: 'Mikrodetik (µs)', color: '#64748b' },
                         },
                     },
                 },
@@ -725,14 +761,9 @@ function initComparisonLab(root) {
                     labels,
                     datasets: [
                         {
-                            label: 'Ukuran Payload IV + Ciphertext (Byte)',
+                            label: 'Ukuran Hasil (Byte)',
                             data: sizeData,
-                            backgroundColor: [
-                                'rgba(16, 185, 129, 0.78)',
-                                'rgba(244, 63, 94, 0.78)',
-                                'rgba(245, 158, 11, 0.78)',
-                                'rgba(234, 179, 8, 0.78)',
-                            ],
+                            backgroundColor: ['#059669', '#e11d48', '#d97706', '#f59e0b'],
                             borderRadius: 6,
                         },
                     ],
@@ -741,20 +772,15 @@ function initComparisonLab(root) {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: {
-                            labels: { color: '#cbd5e1', font: { size: 12 } },
-                        },
+                        legend: { display: false },
                     },
                     scales: {
-                        x: {
-                            ticks: { color: '#cbd5e1' },
-                            grid: { color: 'rgba(148,163,184,0.08)' },
-                        },
+                        x: { ticks: { color: '#334155' }, grid: { display: false } },
                         y: {
                             beginAtZero: true,
-                            ticks: { color: '#94a3b8', precision: 0 },
-                            grid: { color: 'rgba(148,163,184,0.1)' },
-                            title: { display: true, text: 'Byte', color: '#94a3b8' },
+                            ticks: { color: '#64748b', precision: 0 },
+                            grid: { color: '#e2e8f0' },
+                            title: { display: true, text: 'Byte', color: '#64748b' },
                         },
                     },
                 },
